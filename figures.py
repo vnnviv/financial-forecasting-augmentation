@@ -1,10 +1,15 @@
 # figures.py
 #
-# Generates all figures for:
-# "Hybrid Quantitative ML Model for Financial Time Series Forecasting:
-#  A Two-Phase Empirical Diagnosis of Data Leakage and Metric Misuse"
+# Exploratory figures from an earlier draft of the paper
+# "Hybrid Quantitative ML Model: A Two-Phase Empirical Diagnosis of
+#  Data Leakage and Metric Misuse".
 #
-# Run on Kaggle or Google Colab. 
+# NOTE: the published paper uses only one figure (Fig. 1, the random vs.
+# chronological split diagram), which is drawn directly in LaTeX/TikZ.
+# The plots generated here are NOT in the paper, and some use numbers from
+# earlier drafts. Use the files in results/ for the published numbers.
+#
+# Run on Kaggle or Google Colab.
 #!pip install matplotlib numpy scipy
 
 import numpy as np
