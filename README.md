@@ -176,7 +176,7 @@ Every DA is within sampling error of chance (±4.47 pp at n = 481 per equity). A
 ├── data/
 │   ├── raw/                          # pinned prices used in the paper (2020-2023)
 │   └── raw_2020_2025/                # pinned prices including the 2024-2025 holdout
-├── results/                          # JSON/CSV outputs; final_checks/ from day10
+├── results/                          # JSON/CSV outputs; final_checks/ from day10, reproduction_cpu/ re-run
 ├── tests/                            # pytest checks of every paper number
 ├── archive/                          # early-draft figure script, not used by the paper
 ├── CITATION.cff
