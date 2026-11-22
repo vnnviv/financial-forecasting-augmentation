@@ -7,3 +7,4 @@ scipy>=1.10.0
 matplotlib>=3.6.0
 pennylane>=0.35.0
 pennylane-lightning>=0.35.0
+pytest>=7.0

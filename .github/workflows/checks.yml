@@ -1,0 +1,22 @@
+name: paper-number checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (CPU-only torch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy pandas scipy scikit-learn pytest
+      - name: Recompute corrections and LIR
+        run: python notebooks/multiple_comparisons.py
+      - name: Check paper numbers
+        run: pytest -q

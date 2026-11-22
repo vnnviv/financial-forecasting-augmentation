@@ -1,9 +1,10 @@
 """
 LSTM model and training loop.
 
-ClassicalLSTM: two-layer LSTM, hidden=64, dropout=0.2
-  - capacity-matched to QLSTM for fair ablation comparison
-  - trained with mini-batch SGD + ReduceLROnPlateau
+ClassicalLSTM: two-layer LSTM, hidden=64, dropout=0.2 (the Phase 2 baseline)
+  - the quantum ablation uses separate capacity-matched models with
+    hidden=32 (ClassicalLSTM and QLSTM in notebooks/day9_rerun.py)
+  - trained with Adam + ReduceLROnPlateau and early stopping on validation loss
 
 Key difference from Part 1:
   Part 1 used a random shuffle in the DataLoader on time series data.

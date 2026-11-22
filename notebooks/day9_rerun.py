@@ -962,7 +962,8 @@ RESULTS = {}
 #  yfinance re-adjustment is documented rather than silently inherited.
 # ══════════════════════════════════════════════════════════════════════════════
 
-PAPER_PERSIST_R2 = {'AAPL': 0.984, 'MSFT': 0.976, 'GOOGL': 0.971, 'BTC-USD': 0.945}
+# values printed in the paper's Table III (persistence R^2, 2020-2023 test segment)
+PAPER_PERSIST_R2 = {'AAPL': 0.9600, 'MSFT': 0.9706, 'GOOGL': 0.9631, 'BTC-USD': 0.9838}
 
 
 def exp1_persistence():
@@ -989,7 +990,7 @@ def exp1_persistence():
 
         paper = PAPER_PERSIST_R2[ticker]
         drift = r2 - paper
-        flag  = '  <- DIFFERS FROM PAPER' if abs(drift) > 0.002 else ''
+        flag  = '  <- DIFFERS FROM PAPER' if abs(drift) > 0.0005 else '  matches paper'
         print(f"  {ticker:8s}  R2={r2:.4f}  (paper {paper:.3f}, drift {drift:+.4f})"
               f"  RMSE={rmse:.4f}  DA={da_p:.4f}{flag}")
 
@@ -1008,9 +1009,10 @@ def exp1_persistence():
 # ══════════════════════════════════════════════════════════════════════════════
 #  EXPERIMENT 2 — quantum ablation with per-trial DA
 #
-#  Fixes: the identical +/-0.71% std devs in the quantum table. Prints every
-#  trial's DA so the std can be checked by hand, and reports statistics at
-#  n=3 (the published configuration) and at n=Q_TRIALS.
+#  Prints every trial's DA so the std can be checked by hand, and reports
+#  statistics at n=3 (an earlier draft's configuration) and at n=Q_TRIALS
+#  (the paper's Table V uses all 5 trials: classical 52.20% +/- 0.58,
+#  QLSTM 50.96% +/- 0.66, gap +1.24 pp).
 # ══════════════════════════════════════════════════════════════════════════════
 
 def exp2_quantum(ticker='AAPL'):
@@ -1069,7 +1071,7 @@ def exp2_quantum(ticker='AAPL'):
         das = [t['DA'] for t in per_trial]
         out[name] = {
             'per_trial': per_trial,
-            'DA_first3': msd(das[:3]),      # the published configuration
+            'DA_first3': msd(das[:3]),      # earlier 3-trial draft
             'DA_all':    msd(das),
             'R2_price':  msd([t['R2_price'] for t in per_trial]),
             'IC':        msd([t['IC'] for t in per_trial]),
@@ -1085,12 +1087,9 @@ def exp2_quantum(ticker='AAPL'):
     out['gap_pp_all']    = round((cA['mean'] - qA['mean']) * 100, 2)
     out['std_identical_first3'] = bool(abs(c3['std'] - q3['std']) < 1e-9)
 
-    print(f"\n  gap (3 trials) : {out['gap_pp_first3']:+.2f} pp   "
-          f"[paper reports +1.13 pp]")
-    print(f"  gap ({Q_TRIALS} trials) : {out['gap_pp_all']:+.2f} pp")
-    print(f"  std devs identical at n=3? {out['std_identical_first3']}"
-          f"   (paper prints 0.71% for BOTH models — if this is False, "
-          f"one of them is a transcription error)")
+    print(f"\n  gap (3 trials) : {out['gap_pp_first3']:+.2f} pp")
+    print(f"  gap ({Q_TRIALS} trials) : {out['gap_pp_all']:+.2f} pp   "
+          f"[paper, Table V: +1.24 pp at 5 trials]")
 
     RESULTS['exp2_quantum'] = out
     with open('results/day9_quantum.json', 'w') as f:
@@ -1289,7 +1288,7 @@ def print_paper_tables():
     if q:
         print("\n  Quantum ablation (AAPL)")
         print("  " + "-" * 62)
-        for n_label, key in [('3 trials (published)', 'DA_first3'),
+        for n_label, key in [('3 trials (early draft)', 'DA_first3'),
                              (f'{Q_TRIALS} trials', 'DA_all')]:
             c, qq = q['classical'][key], q['qlstm'][key]
             print(f"  {n_label:22s} classical {c['mean']*100:.2f}% +/- {c['std']*100:.2f}%"
@@ -1300,9 +1299,9 @@ def print_paper_tables():
         print("\n  Persistence R^2")
         print("  " + "-" * 62)
         for r in p1:
-            note = '  <- update the table' if abs(r['drift']) > 0.002 else '  ok'
+            note = '  <- differs from paper' if abs(r['drift']) > 0.0005 else '  matches paper'
             print(f"  {r['asset']:10s} this run {r['persistence_R2']:.4f}   "
-                  f"paper {r['paper_R2']:.3f}{note}")
+                  f"paper {r['paper_R2']:.4f}{note}")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1316,8 +1315,16 @@ if __name__ == '__main__' or True:
 
     print_paper_tables()
 
-    with open('results/day9_all_results.json', 'w') as f:
-        json.dump(RESULTS, f, indent=2, default=str)
+    # merge into the existing file so a partial run (e.g. EXP 1 only) does
+    # not erase the results of experiments that were switched off
+    all_path = 'results/day9_all_results.json'
+    merged = {}
+    if os.path.exists(all_path):
+        with open(all_path) as f:
+            merged = json.load(f)
+    merged.update(RESULTS)
+    with open(all_path, 'w') as f:
+        json.dump(merged, f, indent=2, default=str)
     print("\n" + "=" * 78)
-    print("  DONE — download results/day9_all_results.json and send it back")
+    print(f"  DONE — results written to {all_path}")
     print("=" * 78)

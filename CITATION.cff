@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Financial forecasting augmentation: code, data, and results"
+type: software
+authors:
+  - family-names: Chan
+    given-names: Vivian
+repository-code: "https://github.com/vnnviv/financial-forecasting-augmentation"
+keywords:
+  - data leakage
+  - financial time series
+  - LSTM
+  - data augmentation
+  - quantum machine learning
+  - reproducibility
+preferred-citation:
+  type: conference-paper
+  title: "A Two-Phase Empirical Diagnosis of Data Leakage and Metric Misuse in Financial Time-Series Forecasting"
+  authors:
+    - family-names: Chan
+      given-names: Vivian
+    - family-names: Husain
+      given-names: Mohammad
+    - family-names: Si
+      given-names: Antoine
+  collection-title: "Proceedings of the 2026 IEEE International Conference on Big Data (BigData)"
+  conference:
+    name: "IEEE International Conference on Big Data (BigData 2026)"
+    city: Phoenix
+    region: AZ
+    country: US
+  year: 2026

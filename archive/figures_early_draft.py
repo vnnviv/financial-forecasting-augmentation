@@ -1,8 +1,9 @@
 # figures.py
 #
 # Exploratory figures from an earlier draft of the paper
-# "Hybrid Quantitative ML Model: A Two-Phase Empirical Diagnosis of
-#  Data Leakage and Metric Misuse".
+# "A Two-Phase Empirical Diagnosis of Data Leakage and Metric Misuse in
+#  Financial Time-Series Forecasting" (draft title: "Hybrid Quantitative
+#  ML Model: ...").
 #
 # NOTE: the published paper uses only one figure (Fig. 1, the random vs.
 # chronological split diagram), which is drawn directly in LaTeX/TikZ.

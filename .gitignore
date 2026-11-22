@@ -24,3 +24,8 @@ venv/
 # system
 .DS_Store
 Thumbs.db
+
+# local outputs
+notebook_results/
+notebook_results.zip
+.pytest_cache/
