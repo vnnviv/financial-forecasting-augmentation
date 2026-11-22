@@ -6,7 +6,7 @@ Code, data, and results for:
 
 > **A Two-Phase Empirical Diagnosis of Data Leakage and Metric Misuse in Financial Time-Series Forecasting**
 > Vivian Chan, Mohammad Husain, Antoine Si
-> IEEE BigData 2026, Phoenix, AZ (Undergraduate and REU special session, paper SP17221)
+> IEEE BigData 2026, Phoenix, AZ, Undergraduate and REU Consortium (paper SP17221)
 
 Published LSTM stock-forecasting studies often report price-level R² above 0.99 and directional accuracy (DA) above 95%. This project reproduces that kind of result (Phase 1, random split), then re-evaluates the same pipeline with a chronological split (Phase 2) to see what survives. It also tests whether three data-augmentation methods (CycleGAN, WGAN-GP, SMOTE-TS) and a quantum-enhanced LSTM (QLSTM) improve forecasting once the evaluation is valid.
 
