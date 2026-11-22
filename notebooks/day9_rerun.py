@@ -5,7 +5,7 @@ Regenerates, in ONE session, the four numbers that are currently either
 single-seed, unverified, or inconsistent between text and code:
 
   EXP 1  persistence R^2 from pinned raw data      -> Table "Cross-Ticker", col 1
-         + writes data/raw/*.csv so the repo pins the exact prices used
+         from the pinned prices in data/raw/*.csv
   EXP 2  quantum ablation with per-trial DA        -> Table "Quantum Ablation" std devs
   EXP 3  augmentation at 10 seeds, 4 conditions    -> Table "Cross-Ticker" DA columns,
          + Sharpe cost curve on every trial           the three tests, and the
@@ -48,10 +48,15 @@ RUN_EXP1_PERSISTENCE = True    # ~1 min
 RUN_EXP2_QUANTUM     = True    # ~25-40 min  (QLSTM is CPU-only)
 RUN_EXP3_AUGMENT     = True    # ~2-4 h on GPU  (4 assets x 4 conditions x 10 seeds)
 
-# If a previous run already wrote data/raw/*.csv, set this True to train on the
-# pinned files instead of re-downloading. This is the switch that makes the
-# whole study reproducible after yfinance re-adjusts historical prices.
-USE_PINNED_DATA = False
+# Bonferroni family: 3 augmentation methods x 4 assets
+N_COMPARISONS = 12
+BONF_ALPHA    = 0.05 / N_COMPARISONS
+
+# Train on the pinned prices in data/raw/*.csv (the ones used in the paper).
+# Set False only to pull fresh prices from yfinance; existing pinned files are
+# never overwritten, because yfinance re-adjusts history over time and a fresh
+# download will not reproduce the paper's numbers exactly.
+USE_PINNED_DATA = True
 
 # ── reproducibility ───────────────────────────────────────────────────────────
 SEED = 42
@@ -897,6 +902,9 @@ def load_prices(ticker):
     path = raw_path(ticker)
     if USE_PINNED_DATA and os.path.exists(path):
         px = pd.read_csv(path)
+        # some pinned files carry a stray ticker-label row under the header
+        px['Close'] = pd.to_numeric(px['Close'], errors='coerce')
+        px = px.dropna(subset=['Close']).reset_index(drop=True)
         print(f"  {ticker}: {len(px)} rows (pinned, {path})")
         return px[['Close']].copy()
 
@@ -908,8 +916,11 @@ def load_prices(ticker):
     px = raw[['Close']].dropna().copy()
     px.insert(0, 'Date', raw.index[-len(px):].strftime('%Y-%m-%d'))
     px.reset_index(drop=True, inplace=True)
-    px.to_csv(path, index=False)
-    print(f"  {ticker}: {len(px)} rows (downloaded; pinned to {path})")
+    if os.path.exists(path):
+        print(f"  {ticker}: {len(px)} rows (downloaded; pinned file left untouched)")
+    else:
+        px.to_csv(path, index=False)
+        print(f"  {ticker}: {len(px)} rows (downloaded; pinned to {path})")
     return px[['Close']].copy()
 
 
@@ -1216,10 +1227,13 @@ def exp3_augmentation():
                     (not np.isnan(t_p) and t_p < 0.05) and
                     (not np.isnan(w_p) and w_p < 0.05) and
                     (mc['p_value'] is not None and mc['p_value'] < 0.05)),
-                'survives_bonferroni_4': bool(
-                    (not np.isnan(t_p) and t_p < 0.0125) and
-                    (not np.isnan(w_p) and w_p < 0.0125) and
-                    (mc['p_value'] is not None and mc['p_value'] < 0.0125)),
+                # Family = 3 methods x 4 assets = 12 comparisons, so the
+                # Bonferroni threshold is 0.05/12. Each test is judged on its
+                # own; Holm across the family is in multiple_comparisons.py.
+                'bonferroni_12_ttest':    bool(not np.isnan(t_p) and t_p < BONF_ALPHA),
+                'bonferroni_12_wilcoxon': bool(not np.isnan(w_p) and w_p < BONF_ALPHA),
+                'bonferroni_12_mcnemar':  bool(mc['p_value'] is not None
+                                               and mc['p_value'] < BONF_ALPHA),
             }
             print(f"\n  {ticker} {condition}: delta={tests[condition]['delta_pp']:+.2f} pp  "
                   f"t={tests[condition]['ttest_p']}  w={tests[condition]['wilcoxon_p']}  "

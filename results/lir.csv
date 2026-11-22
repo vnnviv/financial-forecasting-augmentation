@@ -1,0 +1,6 @@
+model,phase1_DA,phase2_DA,LIR,note
+LSTM,0.946,0.509,1.8585,
+WGAN-GP,0.907,0.5136,1.766,
+SMOTE-TS,0.932,0.5141,1.8129,
+CycleGAN,0.983,0.5096,1.929,
+QLSTM,0.518,0.5096,1.0165,Phase 2 from hidden=32 ablation

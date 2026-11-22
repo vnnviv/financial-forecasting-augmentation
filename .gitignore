@@ -1,4 +1,4 @@
-# data files — pulled via yfinance at runtime
+# loose data files at the top of data/ (the pinned prices in data/raw*/ ARE tracked)
 data/*.csv
 data/*.parquet
 

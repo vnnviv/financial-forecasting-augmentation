@@ -24,6 +24,10 @@ def persistence_baseline(y_true):
     If this gets R² > 0.95, any model reporting similar R² isn't
     demonstrating intelligence — it's just riding autocorrelation.
     This is the Autocorrelation Inflation Effect (AIE).
+
+    Directional accuracy: a flat forecast has no direction of its own, so
+    persistence DA carries the last observed move forward, i.e. it predicts
+    that today's direction repeats tomorrow (sign of P_t - P_{t-1}).
     """
     yt = y_true.flatten()
     yp = yt[:-1]
@@ -119,9 +123,12 @@ def leakage_inflation_ratio(part1_metric, part2_metric):
     """
     LIR = |Part1_metric / Part2_metric|
 
-    Quantifies how much data leakage inflated Part 1 reported metrics.
+    Quantifies how much Part 1 reported metrics were inflated relative to the
+    chronological evaluation. Each model is divided by its OWN Part 2 value.
+    The ratio reflects the random split and how Part 1 was scored together,
+    not leakage alone.
     LIR > 1: Part 1 overstated performance.
-    Average LIR across my experiments: ~1.84x for DA.
+    Mean DA LIR across the five models: 1.68x (1.84x excluding QLSTM).
 
     Returns nan if denominator is 0 or negative.
     """

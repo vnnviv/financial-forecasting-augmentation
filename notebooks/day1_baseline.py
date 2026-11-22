@@ -458,7 +458,10 @@ def run_asset(ticker, n=NUM_TRIALS):
 def lir_table(aapl):
     """
     Leakage Inflation Ratio (LIR) = |Part1 / Part2|
-    Shows exactly how much leakage inflated Part 1 numbers.
+
+    SUPERSEDED: this early version divides every model by the baseline
+    LSTM's Part 2 value. The paper divides each model by its own Part 2 DA;
+    see notebooks/multiple_comparisons.py and results/lir.csv.
     """
     p2_r2 = aapl.get('R2_price_mean', float('nan'))
     p2_da = aapl.get('DA_mean',       float('nan'))
