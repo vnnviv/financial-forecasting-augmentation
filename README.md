@@ -54,6 +54,14 @@ Expect small differences on other hardware. The paper's runs used a Kaggle T4 GP
 
 The whole pipeline runs on a CPU, just slowly: about 12 minutes per seed for AAPL.
 
+The full verification notebook was also re-run on a plain 2-core CPU (50 minutes). It is not expected to match digit for digit, and every conclusion held. For example:
+
+- baseline DA 51.13 / 49.72 / 52.20 / 46.67 vs. the paper's 50.90 / 49.66 / 52.20 / 47.42
+- random-split DA 71% on all pairs vs. 50% on adjacent pairs
+- the holdout stays at chance
+
+See [`results/reproduction_cpu/`](results/reproduction_cpu/).
+
 ---
 
 ## Key definitions
