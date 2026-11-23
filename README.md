@@ -180,6 +180,7 @@ Every DA is within sampling error of chance (±4.47 pp at n = 481 per equity). A
 ├── tests/                            # pytest checks of every paper number
 ├── archive/                          # early-draft figure script, not used by the paper
 ├── CITATION.cff
+├── LICENSE                           # MIT
 └── requirements.txt
 ```
 
@@ -212,3 +213,7 @@ V. Chan, M. Husain, and A. Si, "A Two-Phase Empirical Diagnosis of Data Leakage 
 ```
 
 To cite the code itself, use the **Cite this repository** button on GitHub, which reads `CITATION.cff`.
+
+## License
+
+Code is released under the [MIT License](LICENSE). Price data comes from Yahoo Finance via yfinance and is included for reproducibility only; it is subject to Yahoo's terms.
